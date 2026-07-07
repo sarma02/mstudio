@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#faf8f5" />
+      <stop offset="50%" stop-color="#c5a880" />
+      <stop offset="100%" stop-color="#7e6241" />
+    </linearGradient>
+  </defs>
+  <!-- Outer Aperture Outline -->
+  <circle cx="50" cy="50" r="44" fill="#020203" stroke="url(#gold-grad)" stroke-width="5" />
+  <circle cx="50" cy="50" r="36" fill="none" stroke="url(#gold-grad)" stroke-width="1.5" stroke-dasharray="8 4" opacity="0.8" />
+  
+  <!-- Monogram M -->
+  <text x="50" y="64" font-family="'Poppins', 'Inter', sans-serif" font-size="42" font-weight="900" fill="url(#gold-grad)" text-anchor="middle" letter-spacing="-1">M</text>
+  
+  <!-- Subtext STUDIO -->
+  <text x="50" y="78" font-family="'Inter', sans-serif" font-size="9" font-weight="800" fill="#faf8f5" text-anchor="middle" letter-spacing="3" opacity="0.9">STUDIO</text>
+</svg>

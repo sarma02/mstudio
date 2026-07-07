@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="M Studio | Elite Photography & Creative Production Studio. Capture your story, frame by frame, with high-end editorial, portraits, wedding functions, baby shoot, and commercial media.">
+  <title>M Studio | Photography & Creative Agency</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Poppins:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#faf8f5',
+              100: '#f5efe0',
+              200: '#e5d7ba',
+              300: '#d5bf93',
+              450: '#c5a880', // Premium Gold Accent
+              500: '#bca076',
+              600: '#9d8058',
+              700: '#7e6241',
+              800: '#5e462d',
+              900: '#412f1e',
+            },
+            studioDark: {
+              900: '#09090b', // Zinc-950 equivalent for dark editorial look
+              950: '#020203', // Saturated pitch black
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          },
+          animation: {
+            'marquee-scroll': 'marquee 30s linear infinite',
+            'fade-in': 'fadeIn 0.6s ease-out forwards',
+            'float-slow': 'floatSlow 8s ease-in-out infinite',
+            'pulse-slow': 'pulse 10s ease-in-out infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-15px) rotate(2deg)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020203;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c5a880;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bca076;
+    }
+
+    /* Scroll Reveal Initial Styles */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-visible {
+      opacity: 1;
+      transform: translate(0) scale(1);
+    }
+
+    /* Infinite Marquee Pause-on-Hover class */
+    .animate-marquee-scroll:hover {
+      animation-play-state: paused;
+    }
+
+    /* Image zoom overlay hover dynamics */
+    .img-zoom-container img {
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .img-zoom-container:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Background image hover preview inside Genres Grid */
+    .genre-card {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .genre-bg-image {
+      transition: opacity 0.5s ease, transform 0.7s ease;
+    }
+    .genre-card:hover .genre-bg-image {
+      opacity: 0.25;
+      transform: scale(1.05);
+    }
+    
+    /* Active State for Tabs */
+    .tab-active {
+      color: #ffffff;
+      border-color: #c5a880;
+    }
+
+    /* Masonry grid item visibility toggle styles */
+    .gallery-item {
+      transition: opacity 0.4s ease, transform 0.4s ease, filter 0.4s ease;
+    }
+    .gallery-item.hidden-item {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      position: absolute;
+      z-index: 0;
+    }
+    .gallery-item.visible-item {
+      opacity: 1;
+      transform: scale(1);
+      position: relative;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans overflow-x-hidden antialiased selection:bg-gold-450 selection:text-zinc-950">
+
+  <!-- Fixed Global Background Canvas -->
+  <canvas id="three-hero-canvas" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+  <!-- ================= STICKY NAVBAR ================= -->
+  <header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md bg-zinc-950/80 border-b border-zinc-900/50" id="main-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo / Monogram -->
+        <a href="#home" class="flex items-baseline gap-2.5 group">
+          <div class="flex flex-col items-center justify-center font-display leading-none">
+            <span class="text-3xl font-extrabold tracking-tighter text-white group-hover:text-gold-450 transition-colors">M</span>
+            <span class="text-[8px] font-bold text-gold-450 tracking-[0.25em] -mt-0.5">STUDIO</span>
+          </div>
+          <div class="h-6 w-px bg-zinc-800"></div>
+          <span class="font-display font-medium text-sm text-zinc-400 group-hover:text-white transition-colors duration-300 tracking-widest uppercase">Photography</span>
+        </a>
+
+        <!-- Desktop Navigation Items -->
+        <nav class="hidden lg:flex items-center gap-8">
+          <a href="#home" class="text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 uppercase">Home</a>
+          <a href="#about" class="text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 uppercase">About</a>
+          <a href="#portfolio" class="text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 uppercase">Portfolio</a>
+          
+          <!-- Services Dropdown -->
+          <div class="relative group">
+            <button class="flex items-center gap-1 text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 py-2 focus:outline-none uppercase" aria-haspopup="true" aria-expanded="false">
+              Services
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180"></i>
+            </button>
+            <div class="absolute top-full -left-4 w-60 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl py-3 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300">
+              <a href="#services" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="camera" class="w-4 h-4 text-gold-450"></i>
+                Photography
+              </a>
+              <a href="#services" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="video" class="w-4 h-4 text-gold-450"></i>
+                Videography
+              </a>
+              <a href="#services" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="sliders" class="w-4 h-4 text-gold-450"></i>
+                Post-Production
+              </a>
+              <a href="#services" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="door-open" class="w-4 h-4 text-gold-450"></i>
+                Studio Rental
+              </a>
+            </div>
+          </div>
+
+          <!-- Packages Dropdown -->
+          <div class="relative group">
+            <button class="flex items-center gap-1 text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 py-2 focus:outline-none uppercase" aria-haspopup="true" aria-expanded="false">
+              Packages
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180"></i>
+            </button>
+            <div class="absolute top-full -left-4 w-60 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl py-3 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300">
+              <a href="#booking" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="gem" class="w-4 h-4 text-gold-450"></i>
+                Editorial & Fashion
+              </a>
+              <a href="#booking" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="heart" class="w-4 h-4 text-gold-450"></i>
+                Weddings & Events
+              </a>
+              <a href="#booking" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 hover:text-gold-450 transition-colors duration-200">
+                <i data-lucide="package" class="w-4 h-4 text-gold-450"></i>
+                Commercial Product
+              </a>
+            </div>
+          </div>
+
+          <a href="#blog" class="text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 uppercase">Blog</a>
+          <a href="#booking" class="text-xs font-semibold tracking-wider text-zinc-400 hover:text-gold-450 transition-colors duration-300 uppercase">Contact</a>
+        </nav>
+
+        <!-- CTA & Mobile Nav Toggle -->
+        <div class="flex items-center gap-4">
+          <a href="#booking" class="hidden sm:inline-flex items-center justify-center px-6 py-3 rounded-lg text-xs font-bold tracking-wider text-zinc-950 bg-gold-450 hover:bg-white active:scale-95 transition-all duration-300 uppercase">
+            Book a Session
+          </a>
+          <button id="mobile-menu-toggle" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:bg-zinc-900 focus:outline-none transition-colors duration-200" aria-label="Toggle navigation menu">
+            <i data-lucide="menu" class="w-6 h-6 block" id="menu-icon-open"></i>
+            <i data-lucide="x" class="w-6 h-6 hidden" id="menu-icon-close"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Mobile Drawer Panel -->
+    <div id="mobile-drawer" class="fixed top-0 right-0 w-80 max-w-[85vw] h-full bg-zinc-950 border-l border-zinc-900 z-50 shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out hidden">
+      <div class="px-6 py-8 overflow-y-auto">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between border-b border-zinc-900 pb-6 mb-8">
+          <div class="flex items-center gap-2">
+            <div class="flex flex-col items-center justify-center font-display leading-none">
+              <span class="text-2xl font-extrabold tracking-tighter text-white">M</span>
+              <span class="text-[6px] font-bold text-gold-450 tracking-[0.25em] -mt-0.5">STUDIO</span>
+            </div>
+            <span class="font-display font-medium text-xs text-zinc-400 tracking-wider uppercase">M STUDIO</span>
+          </div>
+          <button id="mobile-drawer-close" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-900 focus:outline-none">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Links -->
+        <nav class="flex flex-col gap-6">
+          <a href="#home" class="mobile-nav-link text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors uppercase">Home</a>
+          <a href="#about" class="mobile-nav-link text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors uppercase">About</a>
+          <a href="#portfolio" class="mobile-nav-link text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors uppercase">Portfolio</a>
+          
+          <!-- Mobile Services Accordion -->
+          <div class="flex flex-col">
+            <button class="mobile-accordion-btn flex items-center justify-between text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors focus:outline-none py-1 uppercase">
+              Services
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-300"></i>
+            </button>
+            <div class="mobile-accordion-content hidden pl-4 mt-3 border-l border-zinc-900 flex-col gap-3">
+              <a href="#services" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="camera" class="w-4 h-4 text-gold-450"></i> Photography
+              </a>
+              <a href="#services" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="video" class="w-4 h-4 text-gold-450"></i> Videography
+              </a>
+              <a href="#services" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="sliders" class="w-4 h-4 text-gold-450"></i> Post-Production
+              </a>
+              <a href="#services" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="door-open" class="w-4 h-4 text-gold-450"></i> Studio Rental
+              </a>
+            </div>
+          </div>
+
+          <!-- Mobile Packages Accordion -->
+          <div class="flex flex-col">
+            <button class="mobile-accordion-btn flex items-center justify-between text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors focus:outline-none py-1 uppercase">
+              Packages
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-300"></i>
+            </button>
+            <div class="mobile-accordion-content hidden pl-4 mt-3 border-l border-zinc-900 flex-col gap-3">
+              <a href="#booking" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="gem" class="w-4 h-4 text-gold-450"></i> Editorial & Fashion
+              </a>
+              <a href="#booking" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="heart" class="w-4 h-4 text-gold-450"></i> Weddings & Events
+              </a>
+              <a href="#booking" class="mobile-nav-link flex items-center gap-2.5 text-xs text-zinc-400 hover:text-gold-450 py-1">
+                <i data-lucide="package" class="w-4 h-4 text-gold-450"></i> Commercial Product
+              </a>
+            </div>
+          </div>
+
+          <a href="#blog" class="mobile-nav-link text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors uppercase">Blog</a>
+          <a href="#booking" class="mobile-nav-link text-sm font-semibold tracking-wider text-zinc-300 hover:text-gold-450 transition-colors uppercase">Contact</a>
+        </nav>
+      </div>
+
+      <!-- Drawer Footer CTA -->
+      <div class="p-6 border-t border-zinc-900 bg-zinc-900/30">
+        <a href="#booking" class="mobile-nav-link flex items-center justify-center w-full py-3 rounded-lg text-xs font-bold tracking-wider text-zinc-950 bg-gold-450 hover:bg-white transition-all uppercase">
+          Book a Session
+        </a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ================= HERO SECTION ================= -->
+  <section id="home" class="relative min-h-screen pt-32 pb-20 flex items-center justify-center overflow-hidden bg-black">
+    
+    <!-- Background grid elements & radial blur glow -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none"></div>
+    <div class="absolute top-[20%] right-[-10%] w-[35rem] h-[35rem] rounded-full bg-gold-450/10 blur-[150px] pointer-events-none animate-pulse-slow"></div>
+    
+    <!-- CSS animated background line -->
+    <div class="absolute top-0 left-[20%] w-[1px] h-full bg-gradient-to-b from-zinc-800 via-transparent to-transparent opacity-30 pointer-events-none"></div>
+    <div class="absolute top-0 right-[25%] w-[1px] h-full bg-gradient-to-b from-zinc-800 via-transparent to-transparent opacity-30 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Hero Text content -->
+        <div class="lg:col-span-6 flex flex-col items-start text-left reveal-left">
+          <!-- Small Category Badge -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold-300/20 bg-zinc-900/60 backdrop-blur-md shadow-sm text-[10px] font-bold text-gold-450 tracking-[0.2em] uppercase mb-8">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-450 animate-ping"></span>
+            FINE ART & COMMERCIAL IMAGERY
+          </div>
+
+          <!-- Bold Headline -->
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1] tracking-tight mb-8">
+            We Capture <br class="hidden sm:inline">
+            Your Story, <br>
+            <span class="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-450 to-white">
+              Frame by Frame
+            </span>
+          </h1>
+
+          <!-- Tagline -->
+          <p class="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-lg mb-10 font-light">
+            M Studio is an award-winning creative agency capturing deep emotions, commercial highlights, and high-fashion aesthetics. We combine strict precision with visual arts.
+          </p>
+
+          <!-- Action buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
+            <a href="#portfolio" class="flex items-center justify-center px-8 py-4 rounded-lg text-xs font-bold tracking-wider text-zinc-950 bg-gold-450 hover:bg-white shadow-xl shadow-gold-450/10 hover:shadow-gold-450/20 active:scale-95 transition-all duration-300 uppercase">
+              Explore Portfolio
+              <i data-lucide="arrow-right" class="w-4 h-4 ml-2 text-zinc-950"></i>
+            </a>
+            <button id="watch-showreel-btn" class="flex items-center justify-center px-8 py-4 rounded-lg text-xs font-bold tracking-wider text-white border border-zinc-800 bg-zinc-900/40 hover:bg-zinc-800/60 active:scale-95 transition-all duration-300 uppercase">
+              <i data-lucide="play" class="w-4 h-4 mr-2 text-gold-450 fill-current"></i>
+              Watch Showreel
+            </button>
+          </div>
+
+          <!-- Trust highlights -->
+          <div class="flex items-center gap-4 mt-16 border-t border-zinc-900 pt-8 w-full max-w-md">
+            <div>
+              <p class="text-xs uppercase font-bold text-zinc-500 tracking-wider">CREATIVE M-MARK</p>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs font-medium text-zinc-300">Paris</span>
+                <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
+                <span class="text-xs font-medium text-zinc-300">Milan</span>
+                <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
+                <span class="text-xs font-medium text-zinc-300">New York</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Editorial Collage (Parallax & Hover Zoom) -->
+        <div class="lg:col-span-6 relative w-full flex justify-center items-center py-10 lg:py-0 reveal-right">
+          <!-- Asymmetric Image Layout Grid -->
+          <div class="relative w-full max-w-md sm:max-w-lg aspect-[4/5] grid grid-cols-12 grid-rows-12 gap-3" id="hero-interactive-container">
+            
+            <!-- Large Main Portrait Image (spans center columns) -->
+            <div class="col-span-8 row-span-10 col-start-4 row-start-1 rounded-2xl overflow-hidden img-zoom-container bg-zinc-900 shadow-2xl relative">
+              <img src="assets/9/_J9A1978.jpg" alt="High Fashion Editorial" class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-4">
+                <span class="text-[8px] font-bold tracking-widest text-gold-450 uppercase">FEATURED SHOT</span>
+                <p class="text-xs font-semibold text-white">Vogue Campaign - Milan</p>
+              </div>
+            </div>
+
+            <!-- Small Left Overlapping Card (spans bottom left) -->
+            <div class="col-span-5 row-span-6 col-start-1 row-start-6 rounded-2xl overflow-hidden img-zoom-container bg-zinc-900 shadow-2xl border border-zinc-800 z-10" id="hero-parallax-blob" style="transition: transform 0.2s ease-out;">
+              <img src="assets/3/_MG_3974-Edit.jpg" alt="Fashion Portrait" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Accent Stats Card Floating (top-left) -->
+            <div class="col-span-5 row-span-3 col-start-1 row-start-2 bg-zinc-900/90 backdrop-blur-md border border-zinc-800 rounded-2xl p-4 shadow-xl flex flex-col justify-center gap-1.5 animate-float-slow">
+              <div class="flex items-center gap-1 text-[8px] font-bold text-gold-450 tracking-wider uppercase">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                Hasselblad Master
+              </div>
+              <p class="text-xs font-extrabold text-white leading-tight">Visual Artistry & Precision Gear</p>
+            </div>
+            
+            <!-- 3D Interactive Glass Prism Canvas Container -->
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 z-20 pointer-events-auto flex items-center justify-center" id="three-prism-container"></div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= ABOUT US ================= -->
+  <section id="about" class="py-28 bg-white text-zinc-900 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <div class="grid lg:grid-cols-12 gap-16 items-center">
+        <!-- Left Column: Rich Editorial Images Grid -->
+        <div class="lg:col-span-6 relative reveal-left">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-4">
+              <div class="rounded-2xl overflow-hidden shadow-xl aspect-[3/4] bg-zinc-100 img-zoom-container">
+                <img src="assets/2/MTP08263.jpg" alt="Studio Setup" class="w-full h-full object-cover grayscale">
+              </div>
+              <div class="rounded-2xl overflow-hidden shadow-lg border border-zinc-900 aspect-square bg-zinc-950 relative flex items-center justify-center cursor-pointer group" id="three-lens-container">
+                <div class="absolute bottom-4 left-4 z-10 pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity">
+                  <span class="text-[8px] font-bold tracking-widest text-gold-450 uppercase">3D INTERACTIVE LENS</span>
+                  <p class="text-[10px] font-semibold text-white">f/1.2 Aperture (Scroll to adjust)</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="space-y-4 pt-8">
+              <div class="bg-zinc-50 border border-zinc-200/50 rounded-2xl p-6 shadow-md flex flex-col justify-between aspect-square">
+                <div class="p-2.5 rounded-xl bg-zinc-950 text-gold-450 w-fit">
+                  <i data-lucide="aperture" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-sm text-zinc-900 uppercase tracking-wide">Pure Focus</h4>
+                  <p class="text-[11px] text-zinc-500 mt-1 leading-normal">High contrast portraits, modern studio backdrops, and commercial visual direction.</p>
+                </div>
+              </div>
+              <div class="rounded-2xl overflow-hidden shadow-xl aspect-[3/4] bg-zinc-100 img-zoom-container">
+                <img src="assets/9/_J9A4735.jpg" alt="Founder Portrait" class="w-full h-full object-cover">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Narrative Copy -->
+        <div class="lg:col-span-6 flex flex-col items-start reveal-right">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-800 text-[10px] font-bold uppercase tracking-widest mb-6">
+            <i data-lucide="camera-off" class="w-3.5 h-3.5 text-gold-450"></i>
+            SOMETHING ABOUT US
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-zinc-900 leading-tight mb-8">
+            Behind the Lens of Modern Visual Aesthetics
+          </h2>
+          <p class="text-zinc-600 text-sm leading-relaxed mb-6 font-light">
+            Founded by artist and cinematographer Marcus Sterling, M Studio has spent over a decade dismantling the boundaries of generic imagery. We operate as a high-fidelity visual production workshop, catering to fashion houses, design pioneers, and brand directors.
+          </p>
+          <p class="text-zinc-600 text-sm leading-relaxed mb-8 font-light">
+            Our creative philosophy resides in the intersection of pure, stark minimalism and deep emotional resonance. Whether framing a quiet luxury brand editorial or capturing a multi-stage fashion show, we treat every composition as a timeless frame.
+          </p>
+
+          <!-- Split Core Highlights -->
+          <div class="grid grid-cols-2 gap-6 w-full border-t border-zinc-100 pt-8 mt-2">
+            <div class="flex items-start gap-3">
+              <div class="p-2 rounded-lg bg-zinc-950 text-gold-450 mt-0.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-zinc-900 text-xs uppercase tracking-wide">Elite Standards</h4>
+                <p class="text-[11px] text-zinc-500 mt-1">High-end medium format setups.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="p-2 rounded-lg bg-zinc-950 text-gold-450 mt-0.5">
+                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-zinc-900 text-xs uppercase tracking-wide">Bespoke Direction</h4>
+                <p class="text-[11px] text-zinc-500 mt-1">Detailed storyboards for every shoot.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= GENRES WE SHOOT ================= -->
+  <section id="genres" class="py-28 bg-zinc-950 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold-300/10 bg-zinc-900 text-gold-450 text-[10px] font-bold uppercase tracking-widest mb-4">
+          OUR SPECIALTIES
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">
+          Genres We Frame
+        </h2>
+        <p class="text-zinc-400 text-sm font-light">
+          Hover over each discipline to preview sample shots captured in our production vaults.
+        </p>
+      </div>
+
+      <!-- Genres Grid (15 responsive items) -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+
+        <!-- Weddings -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale">
+          <img src="assets/1/_J9A2211.jpg" alt="Weddings" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="gem" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Weddings</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Candid & Cinematic storytelling</p>
+          </div>
+        </div>
+
+        <!-- Portraits -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.05s;">
+          <img src="assets/9/_J9A4738.jpg" alt="Portraits" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Portraits</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">High-contrast characters</p>
+          </div>
+        </div>
+
+        <!-- Fashion -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.1s;">
+          <img src="assets/9/_J9A2995 (1).jpg" alt="Fashion" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="shirt" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Fashion</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Editorial lookbooks & prints</p>
+          </div>
+        </div>
+
+        <!-- Corporate -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.15s;">
+          <img src="assets/3/IMG_8387.jpg" alt="Corporate" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="briefcase" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Corporate</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Executive summits & keynotes</p>
+          </div>
+        </div>
+
+        <!-- Product -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.2s;">
+          <img src="assets/9/LITD5589.jpg" alt="Product" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="package" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Product</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Commercial object campaigns</p>
+          </div>
+        </div>
+
+        <!-- Real Estate -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.25s;">
+          <img src="assets/5/LITD5589.jpg" alt="Real Estate" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Real Estate</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Minimal architectural space</p>
+          </div>
+        </div>
+
+        <!-- Food -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.3s;">
+          <img src="assets/5/LITD5627.jpg" alt="Food" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Food & Culinary</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">High-end layouts</p>
+          </div>
+        </div>
+
+        <!-- Automotive -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.35s;">
+          <img src="assets/6/_J9A4464.jpg" alt="Automotive" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="car" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Automotive</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Supercars in action</p>
+          </div>
+        </div>
+
+        <!-- Newborn -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.4s;">
+          <img src="assets/8/MTP03208.jpg" alt="Newborn" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="baby" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Newborn</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Soft tone baby portraits</p>
+          </div>
+        </div>
+
+        <!-- Travel -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.45s;">
+          <img src="assets/7/_J9A8548-01.jpeg" alt="Travel" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Travel</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Extreme landscape captures</p>
+          </div>
+        </div>
+
+        <!-- Sports -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.5s;">
+          <img src="assets/6/lut_J9A4757.JPG copy0 2.jpg" alt="Sports" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Sports</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">High shutter action frames</p>
+          </div>
+        </div>
+
+        <!-- Fine Art -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.55s;">
+          <img src="assets/9/I L L U M I N A T I N G_20250819_111803_0000.png" alt="Fine Art" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="palette" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Fine Art</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Gallery-bound concepts</p>
+          </div>
+        </div>
+
+        <!-- Documentary -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.6s;">
+          <img src="assets/4/_J9A3289.jpg" alt="Documentary" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Documentary</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Real life story frames</p>
+          </div>
+        </div>
+
+        <!-- Music Videos -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.65s;">
+          <img src="assets/4/_J9A1861-01.jpeg" alt="Music Videos" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="music" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Music Videos</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Aesthetic artist showreels</p>
+          </div>
+        </div>
+
+        <!-- Drone/Aerial -->
+        <div class="genre-card relative overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 aspect-square flex flex-col justify-between group cursor-pointer reveal-scale" style="transition-delay: 0.7s;">
+          <img src="assets/8/MTP03947 (1).jpg" alt="Drone" class="genre-bg-image absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none z-0">
+          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-5"></div>
+          <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-4 border border-zinc-800 relative z-10 transition-colors group-hover:bg-gold-450 group-hover:text-zinc-950">
+            <i data-lucide="plane-takeoff" class="w-5 h-5"></i>
+          </div>
+          <div class="relative z-10">
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Drone & Aerial</span>
+            <p class="text-[9px] text-zinc-500 group-hover:text-gold-100 transition-colors mt-1">Geographic top-down views</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= STATS COUNTER ================= -->
+  <section class="relative py-24 bg-zinc-900 border-y border-zinc-800 text-white overflow-hidden">
+    <!-- Mesh lines background styling -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(197,168,128,0.08),transparent_60%)] pointer-events-none"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
+        
+        <!-- Stat Item 1 -->
+        <div class="text-center flex flex-col items-center justify-center reveal-scale">
+          <div class="w-12 h-12 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-5 border border-zinc-800 shadow-inner">
+            <i data-lucide="calendar" class="w-6 h-6"></i>
+          </div>
+          <span class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-white mb-2" data-stat-target="12">0</span>
+          <span class="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">Years of Experience</span>
+        </div>
+
+        <!-- Stat Item 2 -->
+        <div class="text-center flex flex-col items-center justify-center reveal-scale" style="transition-delay: 0.1s;">
+          <div class="w-12 h-12 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-5 border border-zinc-800 shadow-inner">
+            <i data-lucide="camera" class="w-6 h-6"></i>
+          </div>
+          <span class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-white mb-2" data-stat-target="1450">0</span>
+          <span class="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">Shoots Completed</span>
+        </div>
+
+        <!-- Stat Item 3 -->
+        <div class="text-center flex flex-col items-center justify-center reveal-scale" style="transition-delay: 0.2s;">
+          <div class="w-12 h-12 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-5 border border-zinc-800 shadow-inner">
+            <i data-lucide="smile" class="w-6 h-6"></i>
+          </div>
+          <span class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-white mb-2" data-stat-target="980">0</span>
+          <span class="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">Happy Clients</span>
+        </div>
+
+        <!-- Stat Item 4 -->
+        <div class="text-center flex flex-col items-center justify-center reveal-scale" style="transition-delay: 0.3s;">
+          <div class="w-12 h-12 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center mb-5 border border-zinc-800 shadow-inner">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <span class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-white mb-2" data-stat-target="32">0</span>
+          <span class="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">Awards Won</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= FEATURED PORTFOLIO ================= -->
+  <section id="portfolio" class="py-28 bg-white text-zinc-900 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 reveal">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-800 text-[10px] font-bold uppercase tracking-widest mb-4">
+            VISUAL VAULT
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-zinc-900 leading-tight">
+            Selected Works
+          </h2>
+        </div>
+        
+        <!-- Category Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2 mt-6 md:mt-0 border-b md:border-b-0 border-zinc-100 pb-4 md:pb-0">
+          <button class="portfolio-tab-btn px-4 py-2 border-b-2 border-transparent text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900 transition-colors tab-active focus:outline-none" data-filter="all">All</button>
+          <button class="portfolio-tab-btn px-4 py-2 border-b-2 border-transparent text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900 transition-colors focus:outline-none" data-filter="weddings">Weddings & Baby</button>
+          <button class="portfolio-tab-btn px-4 py-2 border-b-2 border-transparent text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900 transition-colors focus:outline-none" data-filter="portraits">Portraits</button>
+          <button class="portfolio-tab-btn px-4 py-2 border-b-2 border-transparent text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900 transition-colors focus:outline-none" data-filter="commercial">Commercial</button>
+          <button class="portfolio-tab-btn px-4 py-2 border-b-2 border-transparent text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900 transition-colors focus:outline-none" data-filter="events">Events</button>
+        </div>
+      </div>
+
+      <!-- Masonry Grid Gallery -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="portfolio-grid">
+        
+        <!-- Image 1: Wedding -->
+        <div class="gallery-item visible-item col-span-1 lg:col-span-2 lg:row-span-2 rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[4/5] lg:aspect-square" data-category="weddings" data-src="assets/1/_J9A2211.jpg" data-title="Elena & Marcus" data-desc="Editorial wedding story captured in Tuscany, Italy.">
+          <img src="assets/1/_J9A2211.jpg" alt="Elena & Marcus" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">WEDDING</span>
+            <h4 class="text-white font-bold text-lg leading-tight mt-1">Elena & Marcus</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Tuscany, June 2025</p>
+          </div>
+        </div>
+
+        <!-- Image 2: Portrait -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4]" data-category="portraits" data-src="assets/9/_J9A1978.jpg" data-title="Editorial Portrait" data-desc="High fashion portrait shoot for Milan Magazine.">
+          <img src="assets/9/_J9A1978.jpg" alt="Milan Fashion" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">PORTRAIT</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Editorial Portrait</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Milan Fashion Shoot</p>
+          </div>
+        </div>
+
+        <!-- Image 3: Wedding/Baby function -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4]" data-category="weddings" data-src="assets/2/MTP08261 (2).jpg" data-title="Golden Hours Ceremony" data-desc="Sunset portrait captures during family ceremony.">
+          <img src="assets/2/MTP08261 (2).jpg" alt="Golden Hours Ceremony" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">WEDDINGS & FUNCTIONS</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Golden Hours Ceremony</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Family Function</p>
+          </div>
+        </div>
+
+        <!-- Image 4: Portrait -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4]" data-category="portraits" data-src="assets/9/_FNF9979.jpg" data-title="Aesthetic Close-up" data-desc="Stark high-contrast studio portrait.">
+          <img src="assets/9/_FNF9979.jpg" alt="Aesthetic Close-up" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">PORTRAIT</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Aesthetic Close-up</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Studio Retouch, NYC</p>
+          </div>
+        </div>
+
+        <!-- Image 5: Baby Shoot (Commercial category) -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4] lg:row-span-2 lg:aspect-[3/4]" data-category="commercial" data-src="assets/8/MTP03208.jpg" data-title="Newborn Baby Portrait" data-desc="Soft natural light baby portraiture session.">
+          <img src="assets/8/MTP03208.jpg" alt="Newborn Baby" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">BABY SHOOT</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Newborn Close-up</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Baby Session</p>
+          </div>
+        </div>
+
+        <!-- Image 6: Forest Ceremony Wedding -->
+        <div class="gallery-item visible-item col-span-1 lg:col-span-2 rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[4/3] lg:aspect-[16/9]" data-category="weddings" data-src="assets/3/_MG_4048-Edit-Edit-Edit.jpg" data-title="Forest Pathway Wedding" data-desc="Outdoor ceremony processional walking paths.">
+          <img src="assets/3/_MG_4048-Edit-Edit-Edit.jpg" alt="Forest Ceremony" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">WEDDING</span>
+            <h4 class="text-white font-bold text-lg leading-tight mt-1">Forest Ceremony Walkway</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Oregon Woods</p>
+          </div>
+        </div>
+
+        <!-- Image 7: Commercial Objects -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4]" data-category="commercial" data-src="assets/9/LITD5599.jpg" data-title="Premium Space Geometry" data-desc="Product layout campaign captured for architect designer.">
+          <img src="assets/9/LITD5599.jpg" alt="Premium Space Geometry" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">COMMERCIAL</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Geometric Space</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Product Concept</p>
+          </div>
+        </div>
+
+        <!-- Image 8: Events reception -->
+        <div class="gallery-item visible-item rounded-2xl overflow-hidden shadow-md cursor-pointer relative img-zoom-container group aspect-[3/4]" data-category="events" data-src="assets/7/_J9A8678-Edit-2.jpg" data-title="Stardust Reception" data-desc="Cinematic reception lighting during evening celebrations.">
+          <img src="assets/7/_J9A8678-Edit-2.jpg" alt="Stardust Reception" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+            <span class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">EVENT</span>
+            <h4 class="text-white font-bold text-base leading-tight mt-1">Stardust Reception</h4>
+            <p class="text-zinc-300 text-xs mt-1 font-light">Grand Ballroom Ceremony</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= WHAT WE DO (SERVICES) ================= -->
+  <section id="services" class="py-28 bg-zinc-950 border-t border-zinc-900 relative overflow-hidden">
+    <!-- background blurs -->
+    <div class="absolute top-[30%] left-[-10%] w-[35rem] h-[35rem] rounded-full bg-gold-450/5 blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold-300/10 bg-zinc-900 text-gold-450 text-[10px] font-bold uppercase tracking-widest mb-4">
+          AGENCY OPERATIONS
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">
+          What We Do to Frame Your Message
+        </h2>
+        <p class="text-zinc-400 text-sm font-light">
+          From multi-camera commercial campaigns to luxury editorial capture. We deliver precision files.
+        </p>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Service Card 1 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="photography"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Photography</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              High-end editorial, portraits, fashion, weddings, and commercial objects captured on professional medium format sensor cameras.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Service Card 2 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale" style="transition-delay: 0.1s;">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="videography"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Videography</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              Cinematic brand videos, commercial spots, showreels, and event coverage filmed in premium 4K RAW log formats for maximum color depth.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Service Card 3 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale" style="transition-delay: 0.2s;">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="editing"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Editing & Retouching</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              Detailed skin retouches, high fashion editorial color grading, RAW optimization, and dynamic cinematic video sequences.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Service Card 4 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale" style="transition-delay: 0.3s;">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="rental"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Studio Rental</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              Rent our state-of-the-art studio facility equipped with cyclorama walls, Profoto flashes, and client lounges.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Service Card 5 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale" style="transition-delay: 0.4s;">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="drone"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Drone Shoots</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              High-definition aerial surveys, dramatic landscape frames, and event site mapping captured by certified drone operators.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Service Card 6 -->
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-sm hover:shadow-2xl hover:border-gold-450/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group reveal-scale" style="transition-delay: 0.5s;">
+          <div>
+            <div class="three-service-icon w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-800 relative overflow-hidden mb-6 flex items-center justify-center cursor-pointer" data-service="events"></div>
+            <h3 class="font-display font-bold text-base uppercase tracking-wider text-white mb-3">Event Coverage</h3>
+            <p class="text-zinc-400 text-xs leading-relaxed mb-6 font-light">
+              Comprehensive documentary framing for international summits, fashion catwalk shows, and exclusive wedding function celebrations.
+            </p>
+          </div>
+          <a href="#booking" class="inline-flex items-center text-xs font-bold text-gold-450 group-hover:text-white uppercase tracking-wider transition-colors">
+            Know More
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= HOW WE WORK & CULTURE ================= -->
+  <section class="py-28 bg-white text-zinc-900 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <div class="grid lg:grid-cols-12 gap-16 items-center">
+        <!-- Left: Text -->
+        <div class="lg:col-span-5 flex flex-col items-start reveal-left">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-800 text-[10px] font-bold uppercase tracking-widest mb-4">
+            CREATIVE SPRINT
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-zinc-900 leading-tight mb-6">
+            The Timeline of Framing Your Vision
+          </h2>
+          <p class="text-zinc-600 text-sm leading-relaxed mb-6 font-light">
+            We reject the chaotic ambiguity of standard media shoots. M Studio operates on structured pipelines ensuring transparent deadlines and predictable results.
+          </p>
+          <p class="text-zinc-600 text-sm leading-relaxed mb-8 font-light">
+            Every step is documented, storyboarded, and verified by our creative director to guarantee aesthetic symmetry.
+          </p>
+          <a href="#booking" class="px-6 py-3.5 rounded-lg text-xs font-bold tracking-wider text-white bg-zinc-950 hover:bg-gold-600 active:scale-95 transition-all duration-300 uppercase">
+            Schedule Briefing Session
+          </a>
+        </div>
+
+        <!-- Right: Progress items -->
+        <div class="lg:col-span-7 space-y-6 reveal-right">
+          
+          <!-- Item 1 -->
+          <div class="flex gap-4 p-5 rounded-xl border border-zinc-100 hover:border-gold-450/20 hover:shadow-xl transition-all duration-300 bg-zinc-50/50 hover:bg-white group">
+            <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-900 font-display font-bold text-xs">
+              01
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-zinc-900 uppercase tracking-wide">Discovery Briefing</h4>
+              <p class="text-zinc-500 text-xs mt-1 font-light">We align on styling coordinates, lighting direction, color tones, and mood boards before touching equipment.</p>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="flex gap-4 p-5 rounded-xl border border-zinc-100 hover:border-gold-450/20 hover:shadow-xl transition-all duration-300 bg-zinc-50/50 hover:bg-white group">
+            <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-900 font-display font-bold text-xs">
+              02
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-zinc-900 uppercase tracking-wide">Art Directed Session</h4>
+              <p class="text-zinc-500 text-xs mt-1 font-light">Production day follows high efficiency guidelines. We construct live setups, review test shots, and calibrate lighting shapes.</p>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="flex gap-4 p-5 rounded-xl border border-zinc-100 hover:border-gold-450/20 hover:shadow-xl transition-all duration-300 bg-zinc-50/50 hover:bg-white group">
+            <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-900 font-display font-bold text-xs">
+              03
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-zinc-900 uppercase tracking-wide">High Fidelity Retouching</h4>
+              <p class="text-zinc-500 text-xs mt-1 font-light">Files pass through detailed skin editing, color calibrations, and high dynamic range optimization labs.</p>
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="flex gap-4 p-5 rounded-xl border border-zinc-100 hover:border-gold-450/20 hover:shadow-xl transition-all duration-300 bg-zinc-50/50 hover:bg-white group">
+            <div class="w-10 h-10 rounded-lg bg-zinc-950 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-900 font-display font-bold text-xs">
+              04
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-zinc-900 uppercase tracking-wide">Instant Digital Vault</h4>
+              <p class="text-zinc-500 text-xs mt-1 font-light">We deliver files in private high-speed cloud galleries, optimized for both print formats and web scaling platforms.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= TRUSTED BY (MARQUEE) ================= -->
+  <section class="py-16 bg-zinc-950 border-y border-zinc-900 overflow-hidden relative">
+    <div class="max-w-7xl mx-auto px-4 mb-8 text-center">
+      <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-[0.2em]">FEATURED IN & TRUSTED BY LEADING EDITORIALS</p>
+    </div>
+    
+    <!-- Infinite Logo Marquee -->
+    <div class="flex overflow-hidden relative w-full">
+      <!-- Gradient Fade Shadows -->
+      <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-zinc-950 to-transparent z-10 pointer-events-none"></div>
+      <div class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-zinc-950 to-transparent z-10 pointer-events-none"></div>
+
+      <!-- Marquee Scrolling Container -->
+      <div class="flex animate-marquee-scroll whitespace-nowrap gap-16 min-w-full">
+        
+        <!-- Logo Block 1 -->
+        <div class="flex shrink-0 gap-16 items-center justify-around min-w-full">
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="sparkle" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Vogue</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="award" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">GQ Magazine</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="compass" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">NatGeo</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="crop" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Bazaar</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="heart" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Elle</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="aperture" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Vanity Fair</span>
+          </div>
+        </div>
+
+        <!-- Duplicate Block 2 -->
+        <div class="flex shrink-0 gap-16 items-center justify-around min-w-full">
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="sparkle" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Vogue</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="award" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">GQ Magazine</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="compass" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">NatGeo</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="crop" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Bazaar</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="heart" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Elle</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+            <i data-lucide="aperture" class="w-5 h-5 text-gold-450"></i>
+            <span class="font-display font-extrabold text-sm tracking-[0.2em] uppercase">Vanity Fair</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= CLIENT TESTIMONIALS ================= -->
+  <section class="py-28 bg-white text-zinc-900 relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
+      
+      <!-- Testimonials Title -->
+      <div class="text-center mb-16 reveal">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-800 text-[10px] font-bold uppercase tracking-widest mb-4">
+          CLIENT FEEDBACK
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-zinc-900 leading-tight">
+          Testimonials
+        </h2>
+      </div>
+
+      <!-- Testimonial Slider Container -->
+      <div class="relative bg-zinc-50 border border-zinc-100 rounded-3xl p-8 md:p-12 shadow-sm text-center overflow-hidden reveal-scale">
+        <i data-lucide="quote" class="w-10 h-10 text-gold-450/40 mx-auto mb-6"></i>
+        
+        <!-- Slider Window -->
+        <div class="relative min-h-[10rem] flex items-center justify-center">
+          
+          <!-- Slide 1 -->
+          <div class="testimonial-slide opacity-100 transition-opacity duration-500 absolute w-full active-slide">
+            <p class="text-zinc-700 text-sm md:text-base leading-relaxed font-light italic mb-6">
+              "Working with M Studio for our brand launch was a revelation. Their attention to composition, shadows, and moodboards aligned perfectly with our creative direction. The turnaround was extremely fast."
+            </p>
+            <h5 class="font-display font-bold text-xs uppercase tracking-wider text-zinc-900">Alessia Rossi</h5>
+            <p class="text-[10px] text-zinc-400 uppercase tracking-widest mt-1">Creative Director, Elle Magazine</p>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="testimonial-slide opacity-0 pointer-events-none transition-opacity duration-500 absolute w-full">
+            <p class="text-zinc-700 text-sm md:text-base leading-relaxed font-light italic mb-6">
+              "We booked the studio for a high dynamic commercial object shoot. The local cyclorama, the Profoto flash systems, and the on-site assistant made it a seamless layout project. Recommended."
+            </p>
+            <h5 class="font-display font-bold text-xs uppercase tracking-wider text-zinc-900">Jonathan Stark</h5>
+            <p class="text-[10px] text-zinc-400 uppercase tracking-widest mt-1">Lead Architect, Nova Space</p>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="testimonial-slide opacity-0 pointer-events-none transition-opacity duration-500 absolute w-full">
+            <p class="text-zinc-700 text-sm md:text-base leading-relaxed font-light italic mb-6">
+              "Marcus and his videography crew documented our wedding function. The final 4K cut felt like a cinema trailer. We are absolutely blown away by their work."
+            </p>
+            <h5 class="font-display font-bold text-xs uppercase tracking-wider text-zinc-900">Elena & Marcus</h5>
+            <p class="text-[10px] text-zinc-400 uppercase tracking-widest mt-1">Editorial Wedding Shoot</p>
+          </div>
+
+        </div>
+
+        <!-- Slider Navigation Controls -->
+        <div class="flex items-center justify-center gap-4 mt-8 border-t border-zinc-200/50 pt-6">
+          <button id="prev-slide-btn" class="w-8 h-8 rounded-full border border-zinc-200 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900 flex items-center justify-center transition-colors focus:outline-none">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center gap-1.5" id="slide-indicators">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-450 indicator-active"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-300"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-300"></span>
+          </div>
+          <button id="next-slide-btn" class="w-8 h-8 rounded-full border border-zinc-200 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900 flex items-center justify-center transition-colors focus:outline-none">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= CONTACT & BOOKING ================= -->
+  <section id="booking" class="py-28 bg-zinc-950 border-t border-zinc-900 relative overflow-hidden">
+    <!-- backgrounds Blurs -->
+    <div class="absolute bottom-[-10%] right-[-10%] w-[35rem] h-[35rem] rounded-full bg-gold-450/5 blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <div class="grid lg:grid-cols-12 gap-16">
+        
+        <!-- Left Column: Details -->
+        <div class="lg:col-span-5 flex flex-col justify-between reveal-left">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold-300/10 bg-zinc-900 text-gold-450 text-[10px] font-bold uppercase tracking-widest mb-6">
+              BOOKING DIRECTORY
+            </span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight mb-6">
+              Let's Co-create Your Next Frame
+            </h2>
+            <p class="text-zinc-400 text-sm leading-relaxed mb-8 font-light">
+              Ready to schedule an art directed session, rent our cyclorama spaces, or request a custom quote? Tell us your coordinates and date coordinates. We respond under 12 hours.
+            </p>
+
+            <!-- Direct Contact Methods -->
+            <div class="space-y-6 mb-8">
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-zinc-900 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-800">
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Write to studio</p>
+                  <a href="mailto:hello@mstudio.com" class="text-white font-bold hover:text-gold-450 transition-colors text-sm">hello@mstudio.com</a>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-zinc-900 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-800">
+                  <i data-lucide="phone-call" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Call operators</p>
+                  <a href="tel:+1234567890" class="text-white font-bold hover:text-gold-450 transition-colors text-sm">+1 (234) 567-890</a>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-zinc-900 text-gold-450 flex items-center justify-center shrink-0 border border-zinc-800">
+                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Location</p>
+                  <p class="text-white font-bold text-sm">240 Gallery Lane, Creative District, NY</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social connections -->
+          <div class="border-t border-zinc-900 pt-6 mt-6">
+            <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mb-4">Follow Studio Feed</p>
+            <div class="flex items-center gap-3">
+              <a href="#" class="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center hover:-translate-y-0.5 active:scale-95 transition-all duration-300 border border-zinc-800" aria-label="M Studio Instagram page">
+                <i data-lucide="instagram" class="w-4 h-4"></i>
+              </a>
+              <a href="#" class="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center hover:-translate-y-0.5 active:scale-95 transition-all duration-300 border border-zinc-800" aria-label="M Studio Twitter page">
+                <i data-lucide="twitter" class="w-4 h-4"></i>
+              </a>
+              <a href="#" class="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center hover:-translate-y-0.5 active:scale-95 transition-all duration-300 border border-zinc-800" aria-label="M Studio LinkedIn page">
+                <i data-lucide="linkedin" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Booking Form -->
+        <div class="lg:col-span-7 bg-zinc-900 border border-zinc-800/80 rounded-2xl p-8 md:p-10 shadow-lg relative reveal-right">
+          
+          <!-- Form -->
+          <form id="booking-form" class="space-y-6">
+            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Name Input -->
+              <div class="flex flex-col gap-2">
+                <label for="booking-name" class="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Full Name <span class="text-gold-450">*</span></label>
+                <input type="text" id="booking-name" placeholder="John Doe" class="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 focus:border-gold-450 focus:ring-1 focus:ring-gold-450 rounded-lg outline-none text-xs transition-all text-white" required>
+                <span class="text-[9px] text-red-500 hidden" id="err-booking-name">Your full name is required.</span>
+              </div>
+              
+              <!-- Email Input -->
+              <div class="flex flex-col gap-2">
+                <label for="booking-email" class="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Email Address <span class="text-gold-450">*</span></label>
+                <input type="email" id="booking-email" placeholder="john@example.com" class="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 focus:border-gold-450 focus:ring-1 focus:ring-gold-450 rounded-lg outline-none text-xs transition-all text-white" required>
+                <span class="text-[9px] text-red-500 hidden" id="err-booking-email">A valid email address is required.</span>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Shoot Type Select -->
+              <div class="flex flex-col gap-2">
+                <label for="booking-subject" class="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Session Type</label>
+                <select id="booking-subject" class="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 focus:border-gold-450 focus:ring-1 focus:ring-gold-450 rounded-lg outline-none text-xs transition-all text-white">
+                  <option value="fashion">Editorial Fashion / Lookbook</option>
+                  <option value="wedding">Weddings & Baby functions</option>
+                  <option value="commercial">Commercial / Product Object</option>
+                  <option value="portrait">Studio Close-up Portrait</option>
+                  <option value="rental">Studio Space Cyclorama Rental</option>
+                </select>
+              </div>
+
+              <!-- Date Picker -->
+              <div class="flex flex-col gap-2">
+                <label for="booking-date" class="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Preferred Date <span class="text-gold-450">*</span></label>
+                <input type="date" id="booking-date" class="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 focus:border-gold-450 focus:ring-1 focus:ring-gold-450 rounded-lg outline-none text-xs transition-all text-white" required>
+                <span class="text-[9px] text-red-500 hidden" id="err-booking-date">Please pick a session date.</span>
+              </div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="flex flex-col gap-2">
+              <label for="booking-message" class="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Project Brief & Details <span class="text-gold-450">*</span></label>
+              <textarea id="booking-message" rows="5" placeholder="Tell us about the branding aesthetics, location expectations, timeline details..." class="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 focus:border-gold-450 focus:ring-1 focus:ring-gold-450 rounded-lg outline-none text-xs transition-all text-white" required></textarea>
+              <span class="text-[9px] text-red-500 hidden" id="err-booking-message">Message must contain at least 15 characters.</span>
+            </div>
+
+            <!-- Privacy Policy Agreement -->
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" id="booking-privacy" class="mt-1 accent-gold-450" required>
+              <label for="booking-privacy" class="text-[10px] text-zinc-500 leading-normal">
+                I agree to the privacy policy rules and consent to M Studio operators contacting me regarding my booking proposal.
+              </label>
+            </div>
+
+            <!-- Submit button -->
+            <button type="submit" class="w-full flex items-center justify-center py-4 px-6 rounded-lg text-xs font-bold tracking-wider text-zinc-950 bg-gold-450 hover:bg-white hover:shadow-lg active:scale-95 transition-all duration-300 uppercase">
+              Send Booking Request
+              <i data-lucide="send" class="w-4 h-4 ml-2 text-zinc-950"></i>
+            </button>
+          </form>
+
+          <!-- Success Feedback Overlay -->
+          <div id="booking-success-state" class="hidden absolute inset-0 bg-zinc-900 rounded-2xl p-8 md:p-10 flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 rounded-full bg-gold-450/10 text-gold-450 flex items-center justify-center mb-6 animate-bounce border border-gold-450/20">
+              <i data-lucide="check-check" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-white mb-2 uppercase tracking-wide">Request Received</h3>
+            <p class="text-zinc-400 text-xs max-w-sm leading-relaxed mb-6 font-light">
+              Thank you for choosing M Studio. Our coordinator will check calendar availability and email you back within 12 hours.
+            </p>
+            <button id="booking-reset-btn" class="px-5 py-2.5 rounded-lg border border-zinc-800 text-[10px] font-bold tracking-wider text-zinc-300 hover:bg-zinc-950 transition-colors uppercase">
+              Submit Another Inquiry
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= LIGHTBOX MODAL CONTAINER (VANILLA JS, NO PLUGINS) ================= -->
+  <div id="lightbox-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <!-- Close & Navigation Controls -->
+    <button id="lightbox-close-btn" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-white focus:outline-none transition-colors z-50" aria-label="Close Lightbox">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    
+    <button id="lightbox-prev-btn" class="absolute left-4 w-12 h-12 rounded-full bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-white focus:outline-none transition-colors z-45" aria-label="Previous Image">
+      <i data-lucide="chevron-left" class="w-6 h-6"></i>
+    </button>
+    
+    <button id="lightbox-next-btn" class="absolute right-4 w-12 h-12 rounded-full bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-white focus:outline-none transition-colors z-45" aria-label="Next Image">
+      <i data-lucide="chevron-right" class="w-6 h-6"></i>
+    </button>
+
+    <!-- Content Container -->
+    <div class="relative w-full max-w-4xl max-h-[75vh] px-4 flex items-center justify-center overflow-hidden">
+      <img id="lightbox-image" class="max-w-full max-h-[75vh] object-contain rounded-lg opacity-0 transition-opacity duration-300" src="" alt="">
+    </div>
+
+    <!-- Metadata Display overlay -->
+    <div class="mt-6 text-center max-w-lg px-4 space-y-1">
+      <span id="lightbox-category" class="text-[9px] font-bold text-gold-450 tracking-widest uppercase">WEDDING</span>
+      <h3 id="lightbox-title" class="text-white font-display font-extrabold text-lg">Elena & Marcus</h3>
+      <p id="lightbox-desc" class="text-zinc-400 text-xs font-light">Outdoor ceremony in Tuscany</p>
+    </div>
+  </div>
+
+
+  <!-- ================= WATCH SHOWREEL MODAL ================= -->
+  <div id="showreel-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="relative w-full max-w-4xl mx-4 aspect-video bg-black rounded-2xl overflow-hidden border border-zinc-900 shadow-2xl">
+      <!-- Close Button -->
+      <button id="showreel-modal-close" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-zinc-900/60 hover:bg-zinc-850 border border-zinc-800 flex items-center justify-center text-white focus:outline-none transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      
+      <!-- Video iframe -->
+      <iframe id="showreel-video" class="w-full h-full border-0" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-studioDark-950 text-zinc-500 pt-24 pb-8 border-t border-zinc-900 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 pb-16 border-b border-zinc-900">
+        <!-- Brand Info -->
+        <div class="lg:col-span-4 space-y-6">
+          <a href="#home" class="flex items-baseline gap-2">
+            <div class="flex flex-col items-center justify-center font-display leading-none">
+              <span class="text-2xl font-extrabold tracking-tighter text-white">M</span>
+              <span class="text-[6px] font-bold text-gold-450 tracking-[0.25em] -mt-0.5">STUDIO</span>
+            </div>
+            <span class="font-display font-medium text-xs text-zinc-400 tracking-wider uppercase">M STUDIO</span>
+          </a>
+          <p class="text-zinc-500 text-xs leading-relaxed max-w-sm font-light">
+            An editorial photography workshop. We craft high-contrast studio portraiture, cinematic drone records, and high-conversion brand media.
+          </p>
+          <div class="flex items-center gap-3">
+            <a href="#" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center transition-all border border-zinc-800" aria-label="Studio Twitter">
+              <i data-lucide="twitter" class="w-3.5 h-3.5"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center transition-all border border-zinc-800" aria-label="Studio Instagram">
+              <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-gold-450 hover:text-zinc-950 text-zinc-400 flex items-center justify-center transition-all border border-zinc-800" aria-label="Studio LinkedIn">
+              <i data-lucide="linkedin" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Services -->
+        <div class="lg:col-span-2 space-y-4">
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest">Services</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href="#services" class="hover:text-gold-450 transition-colors">Photography</a></li>
+            <li><a href="#services" class="hover:text-gold-450 transition-colors">Videography</a></li>
+            <li><a href="#services" class="hover:text-gold-450 transition-colors">Drone Aerials</a></li>
+            <li><a href="#services" class="hover:text-gold-450 transition-colors">Post Retouching</a></li>
+            <li><a href="#services" class="hover:text-gold-450 transition-colors">Studio Booking</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Quick Links -->
+        <div class="lg:col-span-2 space-y-4">
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest">Studio</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href="#about" class="hover:text-gold-450 transition-colors">About Story</a></li>
+            <li><a href="#genres" class="hover:text-gold-450 transition-colors">Genres Shot</a></li>
+            <li><a href="#portfolio" class="hover:text-gold-450 transition-colors">Selected Works</a></li>
+            <li><a href="#booking" class="hover:text-gold-450 transition-colors">Inquiry Form</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Instagram Grid Preview -->
+        <div class="lg:col-span-4 space-y-4">
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest">Instagram Feed</h4>
+          <div class="grid grid-cols-3 gap-2 max-w-sm">
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/9/_J9A4738.jpg" alt="Insta 1" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/1/_J9A2228 (2)-01-02.jpeg" alt="Insta 2" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/2/MTP07745.jpg" alt="Insta 3" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/4/_J9A3288-01.jpeg" alt="Insta 4" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/5/LITD5565 (1).jpg" alt="Insta 5" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+            <a href="#" class="aspect-square rounded-lg overflow-hidden img-zoom-container bg-zinc-900 border border-zinc-800">
+              <img src="assets/6/_J9A4381.jpg" alt="Insta 6" class="w-full h-full object-cover grayscale hover:grayscale-0">
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-zinc-600 gap-4">
+        <p>© 2026 M Studio. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="hover:text-gold-450 transition-colors">Privacy Charter</a>
+          <a href="#" class="hover:text-gold-450 transition-colors">Shoot Guidelines</a>
+          <a href="#" class="hover:text-gold-450 transition-colors">Cookie Settings</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+
+  <!-- ================= INTERACTION SCRIPTS ================= -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // 1. Mobile navigation Drawer toggle
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-drawer');
+    const overlay = document.getElementById('mobile-overlay');
+    const drawerCloseBtn = document.getElementById('mobile-drawer-close');
+    const navLinks = document.querySelectorAll('.mobile-nav-link');
+    const openIcon = document.getElementById('menu-icon-open');
+    const closeIcon = document.getElementById('menu-icon-close');
+
+    function toggleMenu(forceClose = false) {
+      const isOpen = !drawer.classList.contains('translate-x-full');
+      if (isOpen || forceClose) {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('opacity-0');
+        setTimeout(() => {
+          drawer.classList.add('hidden');
+          overlay.classList.add('hidden');
+        }, 300);
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      } else {
+        drawer.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+          drawer.classList.remove('translate-x-full');
+          overlay.classList.remove('opacity-0');
+        }, 10);
+        openIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => toggleMenu());
+    drawerCloseBtn.addEventListener('click', () => toggleMenu(true));
+    overlay.addEventListener('click', () => toggleMenu(true));
+    navLinks.forEach(link => link.addEventListener('click', () => toggleMenu(true)));
+
+    // Mobile Navigation Accordions
+    const accordionBtns = document.querySelectorAll('.mobile-accordion-btn');
+    accordionBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = btn.nextElementSibling;
+        const icon = btn.querySelector('i');
+        const isOpen = !panel.classList.contains('hidden');
+
+        if (isOpen) {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          icon.style.transform = 'rotate(0deg)';
+        } else {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          icon.style.transform = 'rotate(180deg)';
+        }
+      });
+    });
+
+    // 2. Dynamic Sticky Navigation changes on Scroll
+    const header = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        header.classList.remove('bg-zinc-950/80');
+        header.classList.add('bg-zinc-950/98', 'shadow-2xl', 'h-16', 'border-zinc-900');
+        header.querySelector('.max-w-7xl > div').classList.remove('h-20');
+        header.querySelector('.max-w-7xl > div').classList.add('h-16');
+      } else {
+        header.classList.add('bg-zinc-950/80');
+        header.classList.remove('bg-zinc-950/98', 'shadow-2xl', 'h-16', 'border-zinc-900');
+        header.querySelector('.max-w-7xl > div').classList.add('h-20');
+        header.querySelector('.max-w-7xl > div').classList.remove('h-16');
+      }
+    });
+
+    // 3. Parallax Hero Object shifts with cursor coordinates (Desktop only)
+    const heroSec = document.getElementById('home');
+    const heroParallax = document.getElementById('hero-parallax-blob');
+    if (heroSec && heroParallax) {
+      heroSec.addEventListener('mousemove', (e) => {
+        if (window.innerWidth >= 1024) {
+          const width = window.innerWidth;
+          const height = window.innerHeight;
+          const mouseX = e.clientX - width / 2;
+          const mouseY = e.clientY - height / 2;
+          
+          const shiftX = (mouseX / width) * 30; // max shift 30px
+          const shiftY = (mouseY / height) * 30;
+          
+          heroParallax.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
+        }
+      });
+      heroSec.addEventListener('mouseleave', () => {
+        heroParallax.style.transform = 'translate(0px, 0px)';
+      });
+    }
+
+    // 4. Watch Showreel cinematic video Modal toggle
+    const watchBtn = document.getElementById('watch-showreel-btn');
+    const showreelModal = document.getElementById('showreel-modal');
+    const showreelClose = document.getElementById('showreel-modal-close');
+    const showreelIframe = document.getElementById('showreel-video');
+    const youtubeShowreelPlaceholder = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1'; // standard sample video
+
+    if (watchBtn && showreelModal && showreelClose && showreelIframe) {
+      watchBtn.addEventListener('click', () => {
+        showreelIframe.src = youtubeShowreelPlaceholder;
+        showreelModal.classList.remove('pointer-events-none', 'opacity-0');
+      });
+      const closeShowreel = () => {
+        showreelIframe.src = '';
+        showreelModal.classList.add('pointer-events-none', 'opacity-0');
+      };
+      showreelClose.addEventListener('click', closeShowreel);
+      showreelModal.addEventListener('click', (e) => {
+        if (e.target === showreelModal) closeShowreel();
+      });
+    }
+
+    // 5. Scroll Reveal IntersectionObserver loader
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+    const revealObs = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+    revealEls.forEach(el => revealObs.observe(el));
+
+    // 6. Stat Counters Count-up dynamics
+    const statsElements = document.querySelectorAll('[data-stat-target]');
+    function triggerCounterAnim(element) {
+      const targetVal = parseInt(element.getAttribute('data-stat-target'));
+      const animDuration = 2200;
+      let startTime = null;
+
+      function stepCounter(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / animDuration, 1);
+        
+        // Easing: easeOutQuad
+        const easeVal = progress * (2 - progress);
+        const currentCountVal = Math.floor(easeVal * targetVal);
+
+        element.textContent = currentCountVal.toLocaleString() + (targetVal === 12 ? '+' : (targetVal === 1450 ? '+' : (targetVal === 980 ? '+' : '+')));
+
+        if (progress < 1) {
+          window.requestAnimationFrame(stepCounter);
+        } else {
+          element.textContent = targetVal.toLocaleString() + '+';
+        }
+      }
+      window.requestAnimationFrame(stepCounter);
+    }
+
+    const statsObs = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          triggerCounterAnim(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.6
+    });
+    statsElements.forEach(el => statsObs.observe(el));
+
+    // 7. Portfolio Category filtering JS logic
+    const portfolioTabs = document.querySelectorAll('.portfolio-tab-btn');
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    
+    portfolioTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        // Reset active tabs
+        portfolioTabs.forEach(t => t.classList.remove('tab-active'));
+        tab.classList.add('tab-active');
+
+        const filterQuery = tab.getAttribute('data-filter');
+
+        galleryItems.forEach(item => {
+          const itemCategory = item.getAttribute('data-category');
+          
+          if (filterQuery === 'all' || itemCategory === filterQuery) {
+            item.classList.remove('hidden-item');
+            item.classList.add('visible-item');
+          } else {
+            item.classList.add('hidden-item');
+            item.classList.remove('visible-item');
+          }
+        });
+      });
+    });
+
+    // 8. Custom Vanilla JS Lightbox with Prev/Next Slides
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxImg = document.getElementById('lightbox-image');
+    const lightboxClose = document.getElementById('lightbox-close-btn');
+    const lightboxPrev = document.getElementById('lightbox-prev-btn');
+    const lightboxNext = document.getElementById('lightbox-next-btn');
+    
+    const lightboxCat = document.getElementById('lightbox-category');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxDesc = document.getElementById('lightbox-desc');
+
+    let activeGalleryItems = [];
+    let currentImageIndex = 0;
+
+    function buildActiveGalleryList() {
+      // Find all gallery items that are currently visible (i.e. not hidden-item)
+      activeGalleryItems = Array.from(galleryItems).filter(item => !item.classList.contains('hidden-item'));
+    }
+
+    function showLightboxImage(index) {
+      if (index < 0 || index >= activeGalleryItems.length) return;
+      currentImageIndex = index;
+      
+      const selectedItem = activeGalleryItems[currentImageIndex];
+      const imageSrc = selectedItem.getAttribute('data-src');
+      const categoryText = selectedItem.getAttribute('data-category');
+      const titleText = selectedItem.getAttribute('data-title');
+      const descText = selectedItem.getAttribute('data-desc');
+
+      // Fade out image during swap
+      lightboxImg.classList.add('opacity-0');
+      
+      setTimeout(() => {
+        lightboxImg.src = imageSrc;
+        lightboxCat.textContent = categoryText;
+        lightboxTitle.textContent = titleText;
+        lightboxDesc.textContent = descText;
+        lightboxImg.classList.remove('opacity-0');
+      }, 150);
+    }
+
+    // Bind clicks to gallery items
+    galleryItems.forEach(item => {
+      item.addEventListener('click', () => {
+        buildActiveGalleryList();
+        const clickedIndex = activeGalleryItems.indexOf(item);
+        
+        if (clickedIndex !== -1) {
+          showLightboxImage(clickedIndex);
+          lightboxModal.classList.remove('pointer-events-none', 'opacity-0');
+        }
+      });
+    });
+
+    function closeLightbox() {
+      lightboxModal.classList.add('pointer-events-none', 'opacity-0');
+      setTimeout(() => {
+        lightboxImg.src = '';
+      }, 300);
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    
+    // Backdrop click close
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) {
+        closeLightbox();
+      }
+    });
+
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      let nextIdx = currentImageIndex - 1;
+      if (nextIdx < 0) nextIdx = activeGalleryItems.length - 1;
+      showLightboxImage(nextIdx);
+    });
+
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      let nextIdx = currentImageIndex + 1;
+      if (nextIdx >= activeGalleryItems.length) nextIdx = 0;
+      showLightboxImage(nextIdx);
+    });
+
+    // Keyboard controls for Lightbox
+    window.addEventListener('keydown', (e) => {
+      if (lightboxModal.classList.contains('opacity-0')) return;
+      
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        let nextIdx = currentImageIndex - 1;
+        if (nextIdx < 0) nextIdx = activeGalleryItems.length - 1;
+        showLightboxImage(nextIdx);
+      } else if (e.key === 'ArrowRight') {
+        let nextIdx = currentImageIndex + 1;
+        if (nextIdx >= activeGalleryItems.length) nextIdx = 0;
+        showLightboxImage(nextIdx);
+      }
+    });
+
+    // 9. Client Testimonials slide carousel logic
+    const testimonialSlides = document.querySelectorAll('.testimonial-slide');
+    const testimonialIndicators = document.querySelectorAll('#slide-indicators > span');
+    const tPrevBtn = document.getElementById('prev-slide-btn');
+    const tNextBtn = document.getElementById('next-slide-btn');
+    let activeTestimonialIdx = 0;
+
+    function renderTestimonialSlide(index) {
+      testimonialSlides.forEach((slide, i) => {
+        if (i === index) {
+          slide.classList.remove('opacity-0', 'pointer-events-none');
+          slide.classList.add('opacity-100', 'active-slide');
+        } else {
+          slide.classList.add('opacity-0', 'pointer-events-none');
+          slide.classList.remove('opacity-100', 'active-slide');
+        }
+      });
+
+      testimonialIndicators.forEach((ind, i) => {
+        if (i === index) {
+          ind.classList.add('bg-gold-450', 'indicator-active');
+          ind.classList.remove('bg-zinc-300');
+        } else {
+          ind.classList.remove('bg-gold-450', 'indicator-active');
+          ind.classList.add('bg-zinc-300');
+        }
+      });
+      activeTestimonialIdx = index;
+    }
+
+    if (tPrevBtn && tNextBtn) {
+      tPrevBtn.addEventListener('click', () => {
+        let prevIdx = activeTestimonialIdx - 1;
+        if (prevIdx < 0) prevIdx = testimonialSlides.length - 1;
+        renderTestimonialSlide(prevIdx);
+      });
+
+      tNextBtn.addEventListener('click', () => {
+        let nextIdx = activeTestimonialIdx + 1;
+        if (nextIdx >= testimonialSlides.length) nextIdx = 0;
+        renderTestimonialSlide(nextIdx);
+      });
+    }
+
+    // 10. Booking form validation and success sequence
+    const bookingForm = document.getElementById('booking-form');
+    const bookingSuccess = document.getElementById('booking-success-state');
+    const bookingReset = document.getElementById('booking-reset-btn');
+
+    if (bookingForm && bookingSuccess && bookingReset) {
+      bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        // Field values
+        const nameInput = document.getElementById('booking-name').value.trim();
+        const emailInput = document.getElementById('booking-email').value.trim();
+        const dateInput = document.getElementById('booking-date').value;
+        const messageInput = document.getElementById('booking-message').value.trim();
+
+        // Reset errors
+        document.getElementById('err-booking-name').classList.add('hidden');
+        document.getElementById('err-booking-email').classList.add('hidden');
+        document.getElementById('err-booking-date').classList.add('hidden');
+        document.getElementById('err-booking-message').classList.add('hidden');
+
+        let isFormValid = true;
+
+        if (nameInput === '') {
+          document.getElementById('err-booking-name').classList.remove('hidden');
+          isFormValid = false;
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(emailInput)) {
+          document.getElementById('err-booking-email').classList.remove('hidden');
+          isFormValid = false;
+        }
+
+        if (dateInput === '') {
+          document.getElementById('err-booking-date').classList.remove('hidden');
+          isFormValid = false;
+        }
+
+        if (messageInput.length < 15) {
+          document.getElementById('err-booking-message').classList.remove('hidden');
+          isFormValid = false;
+        }
+
+        if (isFormValid) {
+          bookingSuccess.classList.remove('hidden');
+          bookingSuccess.classList.add('flex');
+        }
+      });
+
+      bookingReset.addEventListener('click', () => {
+        bookingForm.reset();
+        bookingSuccess.classList.remove('flex');
+        bookingSuccess.classList.add('hidden');
+      });
+    }
+  </script>
+  
+  <!-- Three.js Visual Effects Script -->
+  <script src="three-effects.js"></script>
+</body>
+</html>
